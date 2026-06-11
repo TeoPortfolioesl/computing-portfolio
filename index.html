@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Teo | Computing Portfolio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:        #0a0c0f;
+      --bg2:       #0f1217;
+      --bg3:       #151921;
+      --border:    #1e2530;
+      --green:     #00e676;
+      --green-dim: #00c85a;
+      --green-glow:#00e67622;
+      --cyan:      #00b8d4;
+      --text:      #cdd6e0;
+      --muted:     #5a6a7a;
+      --white:     #eef2f7;
+      --mono:      'Share Tech Mono', monospace;
+      --sans:      'Syne', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* ── NOISE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.2rem 4rem;
+      background: rgba(10,12,15,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-family: var(--mono);
+      color: var(--green);
+      font-size: 1rem;
+      letter-spacing: 0.05em;
+    }
+
+    .nav-logo span { color: var(--muted); }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 2.5rem;
+    }
+
+    nav ul a {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-decoration: none;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+
+    nav ul a:hover { color: var(--green); }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 8rem 4rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-grid-bg {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 60px 60px;
+      opacity: 0.3;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black, transparent);
+    }
+
+    .hero-glow {
+      position: absolute;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--green-glow) 0%, transparent 70%);
+      top: 50%; left: 30%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .hero-content { position: relative; z-index: 1; max-width: 860px; }
+
+    .hero-tag {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--green);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .hero-tag::before {
+      content: '';
+      display: inline-block;
+      width: 30px; height: 1px;
+      background: var(--green);
+    }
+
+    h1 {
+      font-size: clamp(3rem, 7vw, 6rem);
+      font-weight: 800;
+      line-height: 1.05;
+      color: var(--white);
+      letter-spacing: -0.02em;
+      margin-bottom: 1.5rem;
+    }
+
+    h1 .accent { color: var(--green); }
+
+    .hero-sub {
+      font-size: 1.1rem;
+      color: var(--muted);
+      max-width: 520px;
+      margin-bottom: 3rem;
+      font-weight: 400;
+    }
+
+    .hero-btns {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.85rem 1.8rem;
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+    }
+
+    .btn-primary {
+      background: var(--green);
+      color: #000;
+      font-weight: 700;
+    }
+
+    .btn-primary:hover {
+      background: var(--green-dim);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px var(--green-glow);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--green);
+      color: var(--green);
+      transform: translateY(-2px);
+    }
+
+    .scroll-indicator {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .scroll-line {
+      width: 40px; height: 1px;
+      background: var(--muted);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .scroll-line::after {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: var(--green);
+      animation: scrollLine 2s ease-in-out infinite;
+    }
+
+    @keyframes scrollLine {
+      to { left: 100%; }
+    }
+
+    /* ── SECTIONS ── */
+    section {
+      padding: 6rem 4rem;
+      position: relative;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 3.5rem;
+    }
+
+    .section-num {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--green);
+      letter-spacing: 0.15em;
+    }
+
+    .section-title {
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      font-weight: 800;
+      color: var(--white);
+      letter-spacing: -0.01em;
+    }
+
+    .section-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+      margin-left: 1rem;
+    }
+
+    /* ── ABOUT ── */
+    #about { background: var(--bg2); }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: start;
+    }
+
+    .about-text p {
+      color: var(--text);
+      margin-bottom: 1.2rem;
+      font-size: 1rem;
+    }
+
+    .about-text p:last-child { margin-bottom: 0; }
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .skill-card {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.2rem;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .skill-card:hover {
+      border-color: var(--green);
+      transform: translateY(-2px);
+    }
+
+    .skill-label {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      margin-bottom: 0.4rem;
+    }
+
+    .skill-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--white);
+    }
+
+    .skill-bar {
+      margin-top: 0.6rem;
+      height: 3px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .skill-fill {
+      height: 100%;
+      background: var(--green);
+      border-radius: 2px;
+      animation: fillBar 1.5s ease forwards;
+      transform-origin: left;
+    }
+
+    @keyframes fillBar {
+      from { width: 0; }
+    }
+
+    /* ── PROPOSAL ── */
+    #proposal { background: var(--bg); }
+
+    .proposal-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .proposal-card h3 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .proposal-card h3::before {
+      content: '';
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      flex-shrink: 0;
+    }
+
+    .proposal-card p {
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .project-plan {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      margin-top: 2rem;
+    }
+
+    .project-plan th {
+      text-align: left;
+      padding: 0.8rem 1rem;
+      color: var(--green);
+      border-bottom: 1px solid var(--border);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-size: 0.72rem;
+    }
+
+    .project-plan td {
+      padding: 0.8rem 1rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .project-plan tr:hover td { background: var(--bg3); }
+
+    .project-plan td:first-child { color: var(--green); }
+
+    /* ── PROJECT ── */
+    #project { background: var(--bg2); }
+
+    .project-hero {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 3rem;
+    }
+
+    .project-terminal {
+      background: #0d1117;
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dot {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+    }
+
+    .dot-red   { background: #ff5f57; }
+    .dot-yellow{ background: #febc2e; }
+    .dot-green { background: #28c840; }
+
+    .terminal-title {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-left: 0.5rem;
+    }
+
+    .terminal-body {
+      padding: 2rem 1.5rem;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      line-height: 1.9;
+    }
+
+    .t-prompt { color: var(--green); }
+    .t-cmd    { color: var(--white); }
+    .t-output { color: var(--muted); padding-left: 1rem; }
+    .t-accent { color: var(--cyan); }
+    .t-blank  { display: block; height: 0.5rem; }
+
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+
+    .module-card {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2rem;
+      transition: border-color 0.25s, transform 0.25s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .module-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--green);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s;
+    }
+
+    .module-card:hover { border-color: var(--green); transform: translateY(-4px); }
+    .module-card:hover::before { transform: scaleX(1); }
+
+    .module-icon {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+    }
+
+    .module-num {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--green);
+      letter-spacing: 0.2em;
+      margin-bottom: 0.5rem;
+    }
+
+    .module-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 0.8rem;
+    }
+
+    .module-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* ── PORTFOLIO TASK ── */
+    #portfolio { background: var(--bg); }
+
+    .github-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3rem;
+      display: flex;
+      align-items: center;
+      gap: 3rem;
+      transition: border-color 0.2s;
+    }
+
+    .github-card:hover { border-color: var(--green); }
+
+    .github-icon {
+      font-size: 4rem;
+      flex-shrink: 0;
+    }
+
+    .github-info h3 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--white);
+      margin-bottom: 0.5rem;
+    }
+
+    .github-info p {
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+      font-size: 0.95rem;
+    }
+
+    .github-meta {
+      display: flex;
+      gap: 2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .meta-item {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .meta-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    /* ── CONTACT ── */
+    #contact {
+      background: var(--bg2);
+      text-align: center;
+      padding: 5rem 4rem;
+    }
+
+    #contact h2 {
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      font-weight: 800;
+      color: var(--white);
+      margin-bottom: 1rem;
+    }
+
+    #contact p {
+      color: var(--muted);
+      margin-bottom: 2.5rem;
+      font-size: 1rem;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 1.5rem 4rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    footer p {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    footer .green { color: var(--green); }
+
+    /* ── ANIMATIONS ── */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .fade-in-delay-1 { transition-delay: 0.1s; }
+    .fade-in-delay-2 { transition-delay: 0.2s; }
+    .fade-in-delay-3 { transition-delay: 0.3s; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      nav { padding: 1.2rem 2rem; }
+      nav ul { gap: 1.5rem; }
+      #hero, section { padding-left: 2rem; padding-right: 2rem; }
+      .about-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+      .modules-grid { grid-template-columns: 1fr; }
+      .github-card { flex-direction: column; gap: 1.5rem; text-align: center; }
+      .github-meta { justify-content: center; }
+      .scroll-indicator { left: 2rem; }
+      footer { flex-direction: column; gap: 0.5rem; text-align: center; }
+    }
+
+    @media (max-width: 600px) {
+      nav ul { display: none; }
+      .skills-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">teo<span>@portfolio:~$</span></div>
+    <ul>
+      <li><a href="#about">About</a></li>
+      <li><a href="#proposal">Proposal</a></li>
+      <li><a href="#project">Project</a></li>
+      <li><a href="#portfolio">Portfolio</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-grid-bg"></div>
+    <div class="hero-glow"></div>
+    <div class="hero-content">
+      <div class="hero-tag">Computing Portfolio</div>
+      <h1>Security.<br>Code.<br><span class="accent">Purpose.</span></h1>
+      <p class="hero-sub">
+        Computing student with a focus on cybersecurity, AI, and software engineering. Building practical tools that solve real problems.
+      </p>
+      <div class="hero-btns">
+        <a href="#project" class="btn btn-primary">View Project ↓</a>
+        <a href="https://github.com" target="_blank" class="btn btn-outline">GitHub →</a>
+      </div>
+    </div>
+    <div class="scroll-indicator">
+      <div class="scroll-line"></div>
+      Scroll to explore
+    </div>
+  </section>
+
+  <!-- ABOUT / SELF-ASSESSMENT -->
+  <section id="about">
+    <div class="section-header fade-in">
+      <span class="section-num">01 /</span>
+      <h2 class="section-title">Self-Assessment</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="about-grid">
+      <div class="about-text fade-in fade-in-delay-1">
+        <p>
+          My clearest strength is object-oriented programming. Through my studies I built a fully functional Java application — a stamp collection management system with a GUI, multi-user support, CRUD operations, and structured data management — giving me deep, practical experience with encapsulation, inheritance, polymorphism, abstraction, and composition.
+        </p>
+        <p>
+          I also have a solid grounding in AI and machine learning, particularly in fraud detection — covering decision trees, neural networks, and anomaly detection systems, and understanding their real-world limitations including false positives, training data bias, and adversarial adaptation.
+        </p>
+        <p>
+          My development areas are advanced algorithms and data structures, practical cybersecurity, and Python for data science — which this project directly addresses.
+        </p>
+        <p>
+          Career goal: a technology role bridging intelligent systems with real-world applications — cybersecurity, AI development, or software engineering.
+        </p>
+      </div>
+
+      <div class="skills-grid fade-in fade-in-delay-2">
+        <div class="skill-card">
+          <div class="skill-label">Strength</div>
+          <div class="skill-name">Java / OOP</div>
+          <div class="skill-bar"><div class="skill-fill" style="width:85%"></div></div>
+        </div>
+        <div class="skill-card">
+          <div class="skill-label">Strength</div>
+          <div class="skill-name">AI / ML Concepts</div>
+          <div class="skill-bar"><div class="skill-fill" style="width:80%"></div></div>
+        </div>
+        <div class="skill-card">
+          <div class="skill-label">Strength</div>
+          <div class="skill-name">React / JavaScript</div>
+          <div class="skill-bar"><div class="skill-fill" style="width:75%"></div></div>
+        </div>
+        <div class="skill-card">
+          <div class="skill-label">Strength</div>
+          <div class="skill-name">HTML / CSS</div>
+          <div class="skill-bar"><div class="skill-fill" style="width:78%"></div></div>
+        </div>
+        <div class="skill-card">
+          <div class="skill-label">Developing</div>
+          <div class="skill-name">Python</div>
+          <div class="skill-bar"><div class="skill-fill" style="width:55%"></div></div>
+        </div>
+        <div class="skill-card">
+          <div class="skill-label">Developing</div>
+          <div class="skill-name">Cybersecurity</div>
+          <div class="skill-bar"><div class="skill-fill" style="width:45%"></div></div>
+        </div>
+        <div class="skill-card">
+          <div class="skill-label">Developing</div>
+          <div class="skill-name">Algorithms / DSA</div>
+          <div class="skill-bar"><div class="skill-fill" style="width:40%"></div></div>
+        </div>
+        <div class="skill-card">
+          <div class="skill-label">Developing</div>
+          <div class="skill-name">Data Science</div>
+          <div class="skill-bar"><div class="skill-fill" style="width:35%"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECT PROPOSAL -->
+  <section id="proposal">
+    <div class="section-header fade-in">
+      <span class="section-num">02 /</span>
+      <h2 class="section-title">Project Proposal</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="proposal-card fade-in fade-in-delay-1">
+      <h3>Overview</h3>
+      <p>
+        Following my self-assessment, it became clear that while I have a solid theoretical understanding of cybersecurity, my practical hands-on experience remains limited. To address this directly, I proposed the development of a Python-based Cybersecurity Toolkit — a command-line application combining three practical security utilities into a single, well-documented tool.
+      </p>
+    </div>
+
+    <div class="proposal-card fade-in fade-in-delay-2">
+      <h3>Justification</h3>
+      <p>
+        This project directly addresses the skills gap identified in my self-assessment. Cybersecurity is one of the fastest-growing sectors in technology, and employers consistently seek candidates with demonstrable, practical skills. Building this toolkit develops hands-on experience with Python's networking libraries, strengthens understanding of encryption principles, and deepens Python proficiency — all flagged as development areas.
+      </p>
+    </div>
+
+    <div class="fade-in fade-in-delay-3">
+      <h3 style="color:var(--white);font-size:1rem;font-weight:700;margin-bottom:1rem;">Project Plan</h3>
+      <table class="project-plan">
+        <thead>
+          <tr>
+            <th>Phase</th>
+            <th>Activity</th>
+            <th>Timeframe</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>01</td><td>Research, planning, environment setup</td><td>Week 1</td></tr>
+          <tr><td>02</td><td>Build Password Strength Analyser module</td><td>Week 2</td></tr>
+          <tr><td>03</td><td>Build Port Scanner module</td><td>Week 3</td></tr>
+          <tr><td>04</td><td>Build Caesar Cipher module</td><td>Week 4</td></tr>
+          <tr><td>05</td><td>Integration, testing, and documentation</td><td>Week 5</td></tr>
+          <tr><td>06</td><td>Final review and GitHub upload</td><td>Week 6</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- PROJECT -->
+  <section id="project">
+    <div class="section-header fade-in">
+      <span class="section-num">03 /</span>
+      <h2 class="section-title">Project Development</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="project-hero fade-in fade-in-delay-1">
+      <div class="project-terminal">
+        <div class="dot dot-red"></div>
+        <div class="dot dot-yellow"></div>
+        <div class="dot dot-green"></div>
+        <span class="terminal-title">cybersecurity_toolkit — python main.py</span>
+      </div>
+      <div class="terminal-body">
+        <span class="t-prompt">$ </span><span class="t-cmd">python main.py</span><br>
+        <span class="t-blank"></span>
+        <span class="t-output">==================================================</span><br>
+        <span class="t-output">       PYTHON CYBERSECURITY TOOLKIT</span><br>
+        <span class="t-output">==================================================</span><br>
+        <span class="t-blank"></span>
+        <span class="t-output">Main Menu:</span><br>
+        <span class="t-accent">  1. Password Strength Analyser</span><br>
+        <span class="t-accent">  2. Port Scanner</span><br>
+        <span class="t-accent">  3. Caesar Cipher Tool</span><br>
+        <span class="t-output">  q. Quit</span><br>
+        <span class="t-blank"></span>
+        <span class="t-prompt">Select a tool: </span><span class="t-cmd">_</span>
+      </div>
+    </div>
+
+    <div class="modules-grid">
+      <div class="module-card fade-in fade-in-delay-1">
+        <div class="module-icon">🔐</div>
+        <div class="module-num">MODULE 01</div>
+        <div class="module-title">Password Strength Analyser</div>
+        <p class="module-desc">
+          Evaluates passwords against length thresholds, character variety, common password lists, and sequential pattern detection. Returns a rating from Very Weak to Very Strong with actionable feedback.
+        </p>
+      </div>
+      <div class="module-card fade-in fade-in-delay-2">
+        <div class="module-icon">🌐</div>
+        <div class="module-num">MODULE 02</div>
+        <div class="module-title">Port Scanner</div>
+        <p class="module-desc">
+          Scans a target host for open ports within a user-defined range using Python's socket library. Identifies services and reports scan duration. Built for educational use on authorised hosts only.
+        </p>
+      </div>
+      <div class="module-card fade-in fade-in-delay-3">
+        <div class="module-icon">🔑</div>
+        <div class="module-num">MODULE 03</div>
+        <div class="module-title">Caesar Cipher Tool</div>
+        <p class="module-desc">
+          Encrypts and decrypts text using a Caesar cipher with a user-defined shift value. Includes a brute-force mode that tries all 25 possible shifts to crack messages with an unknown key.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- DIGITAL PORTFOLIO -->
+  <section id="portfolio">
+    <div class="section-header fade-in">
+      <span class="section-num">04 /</span>
+      <h2 class="section-title">Digital Portfolio</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="github-card fade-in fade-in-delay-1">
+      <div class="github-icon">⌨️</div>
+      <div class="github-info">
+        <h3>cybersecurity-toolkit</h3>
+        <p>Python-based command-line security toolkit covering password analysis, port scanning, and Caesar cipher cryptography. No third-party dependencies — pure Python standard library.</p>
+        <div class="github-meta">
+          <span class="meta-item"><span class="meta-dot"></span> Python</span>
+          <span class="meta-item"><span class="meta-dot"></span> Cybersecurity</span>
+          <span class="meta-item"><span class="meta-dot"></span> CLI Tool</span>
+          <span class="meta-item"><span class="meta-dot"></span> Open Source</span>
+        </div>
+        <a href="https://github.com" target="_blank" class="btn btn-primary">View on GitHub →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <h2 class="fade-in">Get In Touch</h2>
+    <p class="fade-in fade-in-delay-1">Open to opportunities in cybersecurity, AI, and software engineering.</p>
+    <a href="mailto:your@email.com" class="btn btn-primary fade-in fade-in-delay-2">Send a Message →</a>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>© 2025 <span class="green">Teo</span> — Computing Portfolio</p>
+    <p>Built with <span class="green">HTML / CSS / JS</span> — Hosted on GitHub Pages</p>
+  </footer>
+
+  <script>
+    // Intersection observer for fade-in animations
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+    // Blinking cursor in terminal
+    const cursor = document.querySelector('.t-cmd:last-child');
+    if (cursor) {
+      setInterval(() => {
+        cursor.style.opacity = cursor.style.opacity === '0' ? '1' : '0';
+      }, 600);
+    }
+  </script>
+
+</body>
+</html>

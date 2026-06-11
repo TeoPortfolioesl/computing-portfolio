@@ -1,0 +1,3 @@
+# No third-party dependencies required.
+# This toolkit uses Python standard library only.
+# Python 3.6+ is required.
